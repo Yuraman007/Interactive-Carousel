@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Card Carousel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Google Sans', sans-serif;
+            overflow: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background: linear-gradient(180deg, #EEFFF5 0%, #EEFBF0 100%);
+        }
+
+        .card-container {
+            transform-style: preserve-3d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card {
+            width: 280px;
+            height: 400px;
+            position: absolute;
+            transition: transform 0.3s ease-out;
+            cursor: grab;
+            transform-origin: bottom center;
+        }
+        
+        .card:active {
+            cursor: grabbing;
+        }
+        
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .testimonial-fade {
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+        }
+
+        #testimonial-text {
+            font-size: 32px;
+            font-weight: 400;
+        }
+
+        .testimonial-details {
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .testimonial-details .divider {
+            width: 1px;
+            height: 20px;
+            background-color: #6b7280;
+            margin: 0 16px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div id="carousel" class="card-container relative w-full h-[600px]">
+        <!-- Cards will be dynamically added here -->
+    </div>
+
+    <div class="testimonial-container flex flex-col items-center absolute bottom-0 w-4/5 pb-[5vh]" style="width: 80ch;">
+        <p id="testimonial-text" class="text-gray-600 mt-2 text-center"></p>
+        <div class="testimonial-details" style="margin-top: 10px;">
+            <h2 id="testimonial-name" class="text-gray-800 font-medium"></h2>
+            <div class="divider"></div>
+            <h2 id="testimonial-occupation" class="text-gray-800" style="opacity: 0.3;"></h2>
+        </div>
+    </div>
+
+    <script>
+        const carousel = document.getElementById('carousel');
+        const cards = [];
+        const testimonialName = document.getElementById('testimonial-name');
+        const testimonialOccupation = document.getElementById('testimonial-occupation');
+        const testimonialText = document.getElementById('testimonial-text');
+        
+        const cardData = [
+            { id: 1, img: 'https://images.unsplash.com/photo-1758072328635-586f3c121af2?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Jane Doe", occupation: "Web Developer", testimonial: "The air purifier has made a huge difference. Our home feels so much fresher and cleaner now!" },
+            { id: 2, img: 'https://images.unsplash.com/photo-1758046610761-666031ffa9b8?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "John Smith", occupation: "Graphic Designer", testimonial: "I no longer wake up with a stuffy nose! The air purifier's quiet operation is a huge bonus too." },
+            { id: 3, img: 'https://images.unsplash.com/photo-1758024264451-5cbfa9bee420?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Sarah Connor", occupation: "Marketing Manager", testimonial: "The performance is incredible. It captured pet dander and dust in minutes. The air quality is amazing!" },
+            { id: 4, img: 'https://images.unsplash.com/photo-1757664171295-4fd313cd6bd1?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Mike Davis", occupation: "Product Manager", testimonial: "I appreciate the attention to detail. The subtle design blends perfectly with my home decor, and it's so efficient." },
+            { id: 5, img: 'https://images.unsplash.com/photo-1757664712627-868519088717?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Emily White", occupation: "UX Designer", testimonial: "The smart features are exactly what I was looking for. Being able to control it with my phone is a game changer." },
+            { id: 6, img: 'https://images.unsplash.com/photo-1758001606578-09b352df5b85?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8fHx8fA%3D%3D', name: "Kevin Jones", occupation: "Software Engineer", testimonial: "I love the way it cleans the air. It’s a flawless user experience that has improved my allergies immensely." },
+            { id: 7, img: 'https://images.unsplash.com/photo-1758081445051-221c7e8f90a6?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Alex Brown", occupation: "Project Manager", testimonial: "I love the clean and simple design. The quiet operation and lack of visual distractions make it so satisfying." },
+            { id: 8, img: 'https://images.unsplash.com/photo-1758024264451-5cbfa9bee420?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', name: "Jessica Lee", occupation: "UI Designer", testimonial: "This air purifier sets a new standard. The air quality, quietness, and overall feel are perfect for a home office." },
+            { id: 9, img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1588&auto=format&fit=crop', name: "David Chen", occupation: "Data Analyst", testimonial: "The seamless experience of this purifier is a masterclass in modern technology. It works wonders on pollen." },
+            { id: 10, img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1587&auto=format&fit=crop', name: "Lisa Wong", occupation: "Financial Consultant", testimonial: "I'm amazed by the fluidity of the animations. It makes browsing testimonials a joy." },
+            { id: 11, img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1587&auto=format&fit=crop', name: "Robert Green", occupation: "Creative Director", testimonial: "The design is so clean and elegant. It's an intuitive and beautiful experience from start to finish." }
+        ];
+        
+        let activeCardIndex = Math.floor(cardData.length / 2);
+        let startX = 0;
+        let isDragging = false;
+        let wasDragged = false; // Flag to prevent click after drag
+        const swipeThreshold = 50; // Minimum horizontal drag distance to register a swipe
+        const totalCards = cardData.length;
+        const angleStep = 7;
+        const radius = 2800;
+        const yOffset = -100;
+
+        // Easing function for smooth animation
+        function easeInOutQuad(t) {
+            return t < 0.1 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        }
+
+        // Create and append cards, adding a click listener to each
+        cardData.forEach((data, index) => {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'card rounded-xl';
+            cardElement.innerHTML = `<img src="${data.img}" alt="Card ${data.id}" class="rounded-xl">`;
+            
+            // Add click listener to each card
+            cardElement.addEventListener('click', () => {
+                // Prevent click event if a drag just occurred
+                if (wasDragged) {
+                    wasDragged = false;
+                    return;
+                }
+                activeCardIndex = index;
+                updateCardPositions();
+            });
+
+            cards.push(cardElement);
+            carousel.appendChild(cardElement);
+        });
+
+        // Function to update all card positions based on the activeCardIndex
+        function updateCardPositions() {
+            cards.forEach((card, index) => {
+                const distance = (index - activeCardIndex + totalCards) % totalCards;
+                let normalizedDistance = distance > totalCards / 2 ? distance - totalCards : distance;
+                
+                let easedDistance = easeInOutQuad(Math.abs(normalizedDistance) / (totalCards / 2)) * (totalCards / 2) * Math.sign(normalizedDistance);
+                
+                const angle = normalizedDistance * angleStep;
+                const radians = (angle * Math.PI) / 180;
+                
+                const x = radius * Math.sin(radians);
+                const y = radius * (1 - Math.cos(radians));
+                const rotationZ = angle;
+                
+                const isOffScreen = Math.abs(normalizedDistance) > 3;
+                if (isOffScreen) {
+                    card.style.transition = 'none';
+                    card.style.opacity = '0';
+                } else {
+                    card.style.transition = 'transform 0.5s ease-out, opacity 0.5s ease-out';
+                    card.style.opacity = '1';
+                }
+
+                card.style.transform = `translateX(${x}px) translateY(${y + yOffset}px) rotateZ(${rotationZ}deg)`;
+                card.style.zIndex = totalCards - Math.abs(normalizedDistance);
+            });
+            updateTestimonialText();
+        }
+        
+        function updateTestimonialText() {
+            const elementsToAnimate = [testimonialName, testimonialOccupation, testimonialText];
+            elementsToAnimate.forEach(el => el.classList.add('testimonial-fade'));
+
+            setTimeout(() => {
+                const currentCard = cardData[activeCardIndex];
+                testimonialText.textContent = `"${currentCard.testimonial}"`;
+                testimonialName.textContent = currentCard.name;
+                testimonialOccupation.textContent = currentCard.occupation;
+                
+                elementsToAnimate.forEach(el => el.classList.remove('testimonial-fade'));
+            }, 300); // Match this duration with the CSS transition
+        }
+
+        function handleDragStart(e) {
+            e.preventDefault();
+            isDragging = true;
+            wasDragged = false;
+            if (e.touches) {
+                startX = e.touches[0].clientX;
+            } else {
+                startX = e.clientX;
+            }
+        }
+
+        function handleDragEnd(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            let endX;
+            if (e.changedTouches) {
+                endX = e.changedTouches[0].clientX;
+            } else {
+                endX = e.clientX;
+            }
+            const deltaX = endX - startX;
+
+            if (Math.abs(deltaX) > swipeThreshold) {
+                wasDragged = true;
+                if (deltaX < 0) {
+                    activeCardIndex = (activeCardIndex + 1 + totalCards) % totalCards;
+                } else {
+                    activeCardIndex = (activeCardIndex - 1 + totalCards) % totalCards;
+                }
+                updateCardPositions();
+            }
+        }
+
+        carousel.addEventListener('mousedown', handleDragStart);
+        carousel.addEventListener('mouseup', handleDragEnd);
+        carousel.addEventListener('mouseleave', handleDragEnd);
+        carousel.addEventListener('touchstart', handleDragStart);
+        carousel.addEventListener('touchend', handleDragEnd);
+
+        // Initial call to set up the carousel
+        updateCardPositions();
+    </script>
+
+</body>
+</html>
